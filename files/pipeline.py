@@ -30,6 +30,8 @@ def send_slack(severity, agent_name, cause, action, details=""):
     if details:
         blocks.insert(2, {"type": "section", "text": {"type": "mrkdwn", "text": f"```{details[:300]}```"}})
 
+    if not SLACK_WEBHOOK:
+        return False
     r = requests.post(SLACK_WEBHOOK, json={"blocks": blocks}, timeout=10)
     print(f"  Slack 발송: {r.status_code} ({severity})")
     return r.status_code == 200

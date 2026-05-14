@@ -11,7 +11,6 @@ env:
 
 secrets:
   anthropicSecretName: "anthropic-secret"
-  slackSecretName: "slack-secret"
 
 resources:
   requests:

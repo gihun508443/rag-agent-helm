@@ -38,11 +38,6 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.secrets.anthropicSecretName }}
                   key: api-key
-            - name: SLACK_WEBHOOK
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.secrets.slackSecretName }}
-                  key: webhook-url
           volumeMounts:
             - name: script
               mountPath: /scripts
