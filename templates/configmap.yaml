@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-script
+  namespace: {{ .Release.Namespace }}
+data:
+  pipeline.py: |
+    {{ .Files.Get "files/pipeline.py" | nindent 4 }}

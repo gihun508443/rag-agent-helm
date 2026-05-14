@@ -1,0 +1,6 @@
+apiVersion: v2
+name: rag-agent
+description: RAG 기반 블록체인 인프라 이상 탐지 에이전트
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

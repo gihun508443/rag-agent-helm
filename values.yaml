@@ -1,0 +1,29 @@
+# 이미지 설정 (CI가 tag를 자동 업데이트)
+image:
+  repository: python
+  tag: "3.11-slim"
+  pullPolicy: Always
+
+# CronJob 설정
+schedule: "*/30 * * * *"
+
+# 환경변수
+env:
+  lokiUrl: "http://loki-gateway.loki.svc.cluster.local"
+  chromaUrl: "http://chromadb.rag.svc.cluster.local:8000"
+  promUrl: "http://kube-prometheus-stack-prometheus.mon.svc.cluster.local:9090"
+  tempoUrl: "http://tempo-query-frontend.tempo.svc.cluster.local:3200"
+
+# Secret 참조
+secrets:
+  anthropicSecretName: "anthropic-secret"
+  slackSecretName: "slack-secret"
+
+# 리소스 설정
+resources:
+  requests:
+    cpu: 200m
+    memory: 512Mi
+  limits:
+    cpu: 1000m
+    memory: 2Gi
