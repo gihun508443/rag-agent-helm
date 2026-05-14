@@ -1,0 +1,55 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-{{ .Values.image.tag | trunc 8 }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: {{ .Release.Name }}
+    version: {{ .Values.image.tag | quote }}
+spec:
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      volumes:
+        - name: script
+          configMap:
+            name: {{ .Release.Name }}-script
+      containers:
+        - name: rag-run
+          image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["/bin/sh", "-c"]
+          args:
+            - "pip install sentence-transformers requests -q && python3 -u /scripts/pipeline.py"
+          env:
+            - name: PYTHONUNBUFFERED
+              value: "1"
+            - name: LOKI_URL
+              value: {{ .Values.env.lokiUrl | quote }}
+            - name: CHROMA_URL
+              value: {{ .Values.env.chromaUrl | quote }}
+            - name: PROM_URL
+              value: {{ .Values.env.promUrl | quote }}
+            - name: TEMPO_URL
+              value: {{ .Values.env.tempoUrl | quote }}
+            - name: ANTHROPIC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secrets.anthropicSecretName }}
+                  key: api-key
+            - name: SLACK_WEBHOOK
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secrets.slackSecretName }}
+                  key: webhook-url
+          volumeMounts:
+            - name: script
+              mountPath: /scripts
+          resources:
+            requests:
+              cpu: {{ .Values.resources.requests.cpu }}
+              memory: {{ .Values.resources.requests.memory }}
+            limits:
+              cpu: {{ .Values.resources.limits.cpu }}
+              memory: {{ .Values.resources.limits.memory }}
